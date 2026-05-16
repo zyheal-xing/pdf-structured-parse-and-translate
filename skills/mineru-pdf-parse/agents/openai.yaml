@@ -1,0 +1,6 @@
+interface:
+  display_name: "MinerU PDF 解析"
+  short_description: "用 MinerU 将 PDF 转为 Markdown/JSON 输出目录"
+  default_prompt: "使用 $mineru-pdf-parse 解析这个 PDF，并在 PDF 同目录下生成规范的 MinerU 输出文件夹。"
+policy:
+  allow_implicit_invocation: true

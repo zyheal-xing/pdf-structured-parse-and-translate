@@ -1,0 +1,6 @@
+interface:
+  display_name: "文献翻译"
+  short_description: "基于 MinerU 解析输出生成严格中文文献译文文件"
+  default_prompt: "使用 $paper-translate 翻译这个 PDF，基于同目录的 MinerU 解析结果生成与 PDF 并列的 Markdown 译文。"
+policy:
+  allow_implicit_invocation: true

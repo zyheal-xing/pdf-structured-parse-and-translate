@@ -1,0 +1,2578 @@
+[
+    {
+        "type": "text",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "text_level": 1,
+        "bbox": [
+            125,
+            99,
+            870,
+            150
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu University of California, San Diego La Jolla, CA, USA zhy055@ucsd.edu",
+        "bbox": [
+            111,
+            161,
+            351,
+            224
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Ohm Rishabh Venkatachalam   \nUniversity of California, San Diego La Jolla, CA, USA ovenkatachalam@ucsd.edu   \nJunsung Kim   \nYonsei University   \nSeoul, Republic of Korea   \njunsung.kim@yonsei.ac.kr   \nShuyi Pei   \nSamsung Semiconductor, Inc.   \nSan Jose, CA, USA   \nshuyi.pei@samsung.com",
+        "bbox": [
+            109,
+            234,
+            351,
+            297
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            137,
+            309,
+            323,
+            372
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            130,
+            382,
+            331,
+            445
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Haotian Ye University of California, San Diego La Jolla, CA, USA h5ye@ucsd.edu",
+        "bbox": [
+            379,
+            162,
+            619,
+            224
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Zaifeng Pan University of California, San Diego La Jolla, CA, USA zapan@ucsd.edu",
+        "bbox": [
+            379,
+            236,
+            619,
+            299
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Won Woo Ro   \nYonsei University   \nSeoul, Republic of Korea   \nwro@yonsei.ac.kr   \nYangwook Kang   \nSamsung Semiconductor, Inc.   \nSan Jose, CA, USA   \nyangwook.k@samsung.com",
+        "bbox": [
+            413,
+            309,
+            583,
+            372
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            400,
+            382,
+            599,
+            446
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Chenyang Zhou Columbia University New York, NY, USA cz2791@columbia.edu",
+        "bbox": [
+            691,
+            161,
+            844,
+            224
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Zhengding Hu University of California, San Diego La Jolla, CA, USA zhh068@ucsd.edu",
+        "bbox": [
+            647,
+            236,
+            887,
+            297
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Po-An Tsai   \nNVIDIA   \nSanta Clara, CA, USA   \npoant@nvidia.com",
+        "bbox": [
+            692,
+            309,
+            843,
+            372
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Yufei Ding University of California, San Diego La Jolla, CA, USA yufeiding@ucsd.edu",
+        "bbox": [
+            647,
+            382,
+            887,
+            445
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Abstract",
+        "text_level": 2,
+        "bbox": [
+            83,
+            454,
+            160,
+            469
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "All current LLM serving systems place the GPU at the center, from production-level attention-FFN disaggregation to NVIDIA’s Rubin GPU-LPU heterogeneous platform. Even academic PIM/PNM proposals still treat the GPU as the central hub for cross-device communication. Yet the GPU’s compute-rich architecture is fundamentally mismatched with the memory-bound nature of decode-phase attention, inflating serving latency while wasting power and die area on idle compute units. The problem is compounded as reasoning and agentic workloads push context lengths toward one million tokens, making attention latency the primary user-facing bottleneck.",
+        "bbox": [
+            81,
+            472,
+            485,
+            611
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "To address these inefficiencies, we present AMMA, a multichiplet, memory-centric architecture for low-latency long-context attention. AMMA replaces GPU compute dies with HBM-PNM cubes, roughly doubling the available memory bandwidth to better serve memory-bound attention workloads. To translate this bandwidth into proportional performance gains, we introduce (i) a logic-die microarchitecture that fully exploits per-cube internal bandwidth for decode attention under a minimal power and area budget, (ii) a two-level hybrid parallelism scheme, and (iii) a reordered collective flow that reduces intra-chip die-to-die communication overhead. We further conduct a design-space exploration over per-cube compute power and intra-chip D2D link bandwidth, providing actionable guidance for hardware designers. Evaluations show that AMMA achieves 15.5× lower attention latency and 6.9× lower energy consumption compared with the NVIDIA H100.",
+        "bbox": [
+            81,
+            611,
+            485,
+            820
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "1 Introduction",
+        "text_level": 2,
+        "bbox": [
+            516,
+            454,
+            650,
+            469
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Existing LLM serving systems are built around a GPU-centric paradigm. As shown in Figure 1(a), production systems such as MegaScale-Infer [68] and Step-3 [56] adopt GPU-based attention– FFN disaggregation, placing attention and FFN (MoE) layers on separate GPU pools for independent scaling. NVIDIA’s next-generation heterogeneous platform extends this disaggregation to the hardware level, offloading FFN layers to dedicated LPUs [4] for ultralow latency while retaining Rubin GPUs for attention. Even academic proposals such as AttAcc [42] and NeuPIMs [15], which place processing-in-memory (PIM) units inside DRAM to accelerate the memory-bound GEMVs of decode attention, still rely on the GPU as the central hub for cross-device communication. Across industry and academia alike, the GPU remains the unchallenged centerpiece of the attention serving pipeline.",
+        "bbox": [
+            513,
+            473,
+            916,
+            666
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "The GPU’s compute-rich architecture is fundamentally mismatched with the bandwidth-bound nature of decode attention. This mismatch is becoming increasingly critical as reasoning and agentic workloads [12, 13, 34, 41, 49, 50, 52, 57, 62, 63] push context lengths into the millions [3, 8, 33, 51], making decode attention latency the dominant serving bottleneck [1, 66]. To illustrate, NVIDIA Rubin provisions 795 FLOPs per byte of memory bandwidth [40], yet GQA attention demands only 32 FLOPs/byte at FP8 [2], a 25× compute surplus. Rubin’s two compute dies occupy 67% of the package area and 73% of design power, yet attention utilizes only 4% of their peak throughput. With LLM serving demand already straining datacenter power budgets [5, 6, 60], such inefficiency is untenable.",
+        "bbox": [
+            513,
+            666,
+            916,
+            833
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "aside_text",
+        "text": "arXiv:2604.26103v2 [cs.AR] 30 Apr 2026",
+        "bbox": [
+            22,
+            275,
+            58,
+            719
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "footer",
+        "text": "This mismatch invites a radical rethinking of the package architecture: why not replace the GPU compute dies entirely with additional HBM cubes and equip every cube with PNM capability? Doing so roughly doubles the aggregated HBM bandwidth",
+        "bbox": [
+            513,
+            832,
+            916,
+            888
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "footer",
+        "text": "XXXX, XXXX 2026. ACM ISBN 978-x-xxxx-xxxx-x/YYYY/MM https://doi.org/XXXXXXX.XXXXXXX",
+        "bbox": [
+            83,
+            825,
+            312,
+            859
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "page_number",
+        "text": "1",
+        "bbox": [
+            495,
+            900,
+            503,
+            910
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            81,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "image",
+        "img_path": "images/6742a95a7daf2def10f21b106ba1500c94709c233225bdf0e29fe84a65cb7ea5.jpg",
+        "image_caption": [
+            "Figure 1: (a) Existing serving systems rely on GPUs for decode attention. AMMA replaces compute dies with HBM-PNM cubes to accelerate decode attention, pairing with LPUs for low-latency serving and GPUs for high-throughput serving. (b) HBM4 and beyond adopt advanced logic dies, enabling sophisticated PNM integration on the base logic die."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            89,
+            103,
+            903,
+            262
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "within the chip while turning each HBM cube into a dedicated PNM accelerator. Unlike the simple GEMV units in prior PIM/PNM work [15, 29, 42, 43, 53, 65], the PNM unit here is a fully functional accelerator integrating data loading, GEMM, GEMV, and die-to-die communication, enabling HBM cubes within the same package to communicate directly without relying on a host GPU. AMMA is therefore a standalone, fully programmable, memory-centric accelerator with first-class system status, representing a fundamental departure from the prevailing GPU-centric paradigm. It can further participate in disaggregated serving, handing off FFN layers to LPUs for latency-sensitive deployments or to GPUs for throughput-oriented deployments, as shown in Figure 1(a).",
+        "bbox": [
+            81,
+            344,
+            483,
+            510
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Fortunately, we stand at a technological inflection point that makes this vision commercially viable. As shown in Figure 1(b), starting with HBM4, memory vendors fabricate the base logic die on advanced process nodes (≤5 nm) [17, 18, 32], providing sufficient transistor density for a dedicated microarchitecture that fully exploits each cube’s internal bandwidth. Connecting multiple such cubes via high-speed on-package D2D links then forms a purposebuilt, energy-efficient processor for long-context attention.",
+        "bbox": [
+            81,
+            510,
+            483,
+            621
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "However, simply replacing compute dies with HBM-PNM cubes does not automatically translate additional bandwidth into performance. The logic-die architecture is entirely unexplored, and the inherently distributed nature of HBM cubes makes it challenging to fully utilize the large aggregate bandwidth within the package. Four specific challenges arise.",
+        "bbox": [
+            81,
+            621,
+            483,
+            704
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "(C1) A fundamentally different compute–memory ratio demands a new architecture. Each HBM cube’s logic die must fully exploit its enormous internal bandwidth under strict area and power budgets, since the target workload is memory-bound with minimal data reuse. This is the opposite of the GPU regime, where compute far outstrips bandwidth and a deep memory hierarchy maximizes data reuse [37, 38, 40]. GPU architectural principles therefore do not transfer, demanding a fundamentally different design philosophy. (C2) Parallelism strategies introduce long-range data movement. Tensor Parallelism (TP), the standard multi-GPU approach for latency reduction, partitions attention across all devices [48]. Applying TP naïvely across 16 intra-package cubes, however, forces communication between distant cubes separated by many mesh hops, whose cost can easily offset the aggregated memory bandwidth gains. A topology-aware parallelism strategy that confines communication locally is needed.",
+        "bbox": [
+            81,
+            704,
+            485,
+            885
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            513,
+            344,
+            915,
+            385
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "(C3) Multiple collective operations compound communication overhead. Even with a suitable parallelism strategy, the conventional attention flow requires multiple rounds of AllReduce and AllGather, whose cumulative latency becomes a significant bottleneck, making a simplified communication flow essential.",
+        "bbox": [
+            513,
+            386,
+            916,
+            454
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "(C4) Critical hardware parameters remain unexplored. Two key design knobs, per-cube compute throughput and inter-die link bandwidth, compete for shared NoC resources under tight area and power constraints. Determining the right balance for optimal endto-end attention latency requires holistic design-space exploration.",
+        "bbox": [
+            513,
+            454,
+            915,
+            523
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "To address these challenges, we propose AMMA, a multi-chiplet memory-centric architecture that departs from the current GPUcentric serving-system paradigm. As illustrated in Figure 1, AMMA places HBM and PNM at the center, forming a new class of LLM accelerator and opening a new direction for future, highly heterogeneous, disaggregation-based serving systems. Concretely, AMMA connects 16 HBM dies via intra-package D2D links to form a single chip. We design a dedicated microarchitecture within each HBM’s logic die to fully exploit internal bandwidth (C1). We further introduce a two-level parallelism scheme (C2) and a reordered collective-communication flow (C3) to reduce D2D communication overhead. Finally, we conduct a comprehensive design-space exploration to provide actionable guidance for hardware designers (C4). We hope this work demonstrates the potential of memory-centric architectures as a distinct class beyond GPUs, and inspires further research toward next-generation heterogeneous platforms in which memory-centric accelerators play a central role. We summarize our contributions as follows.",
+        "bbox": [
+            513,
+            523,
+            916,
+            773
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "• We propose a multi-chiplet memory-centric architecture for low-latency attention serving, with each cube integrating a dedicated microarchitecture in its logic die to fully utilize the aggregated HBM bandwidth.",
+        "bbox": [
+            540,
+            775,
+            915,
+            830
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "• We design a two-level hybrid parallelism scheme that maps attention across distributed cubes, constraining communication range to reduce inter-cube data movement.",
+        "bbox": [
+            540,
+            830,
+            915,
+            872
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "page_number",
+        "text": "2",
+        "bbox": [
+            495,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "• We redesign the collective communication flow to reduce both the number of collective operations and the global synchronization overhead, and provide a formal proof of correctness for the reordered flow.",
+        "bbox": [
+            109,
+            107,
+            485,
+            162
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "• We explore the hardware design space by sweeping per-cube compute throughput and inter-die link bandwidth, characterizing their impact on attention latency and providing practical guidance for hardware designers.",
+        "bbox": [
+            109,
+            162,
+            483,
+            218
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "2 Background",
+        "text_level": 2,
+        "bbox": [
+            83,
+            229,
+            215,
+            244
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "2.1 Attention in LLM Decoding",
+        "text_level": 2,
+        "bbox": [
+            83,
+            250,
+            351,
+            265
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Each attention layer [55] consists of four operations. QKV projection linearly maps the input hidden state $\\mathbf { x } \\in \\mathbb { R } ^ { D _ { m } }$ into queries, keys, and values via weight matrices $\\mathbf { W } _ { Q } ~ \\in ~ \\mathbb { R } ^ { D _ { m } \\times H _ { Q } d _ { h } }$ and ${ \\bf W } _ { K V } ~ \\in ~$ R???? ×2?????? ??ℎ , producing $H _ { Q }$ query heads and $H _ { K V }$ key-value head pairs of dimension $d _ { h } .$ . Core attention is then computed per head:",
+        "bbox": [
+            81,
+            267,
+            482,
+            338
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "equation",
+        "img_path": "images/df751be540d7f1126480ac7aa6f9db46a74bab818f340798b1a08941b9b287ef.jpg",
+        "text": "$$\n\\mathbf { a } = \\mathrm { s o f t m a x } \\left( \\frac { \\mathbf { Q } \\mathbf { K } ^ { \\top } } { \\sqrt { d _ { h } } } \\right) \\mathbf { V } ,\\tag{1}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            212,
+            342,
+            352,
+            372
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "where $Q \\in \\mathbb { R } ^ { H _ { Q } \\times d _ { h } }$ and $\\mathbf { K } , \\mathbf { V } \\in \\mathbb { R } ^ { H _ { K V } \\times d _ { h } }$ . Output projection ${ \\bf W } _ { O } \\in  \\Psi _ { \\bf \\Sigma }$ $\\mathbb { R } ^ { H _ { Q } d _ { h } \\times \\bar { D } _ { m } }$ maps the concatenated head outputs back to model dimension $D _ { m } .$ Grouped-query attention (GQA) [2] reduces the KV head count so that $G = H _ { Q } / H _ { K V }$ query heads share one KV head, lowering memory overhead. GQA is common in modern LLMs [61].",
+        "bbox": [
+            81,
+            376,
+            483,
+            446
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "LLM inference proceeds in two phases [1, 66]. Prefill processes the entire prompt in one pass, producing GEMM-shaped computation that is compute-bound and GPU-friendly. Decode generates tokens auto-regressively, one at a time. At each decode step, the new query attends to all ?? preceding tokens by reading their keys and values from a stored KV cache of size $2 H _ { K V }$ ????ℎ per layer. With a single query token during decode, the arithmetic intensity of Equation 1 decreases to 32 FLOPs/byte (Qwen3 ??=16, FP8), far below the compute-to-bandwidth ratio of modern GPUs. The QKV and output projections show equally low arithmetic intensity at small ??, making the whole decode attention memory-bound.",
+        "bbox": [
+            81,
+            446,
+            483,
+            599
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "For reasoning and agentic workloads, context length can reach the million-token regime. Batch size is therefore kept modest(1-32) to meet latency targets, which is crucial to user experience.",
+        "bbox": [
+            81,
+            599,
+            483,
+            641
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "2.2 Processing In- and Near- Memory",
+        "text_level": 2,
+        "bbox": [
+            83,
+            652,
+            401,
+            667
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "As illustrated in Figure 2, there are two places to integrate Compute units into an HBM stack, each with distinct trade-offs.",
+        "bbox": [
+            83,
+            670,
+            482,
+            698
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Processing in memory (PIM) places arithmetic units directly on DRAM dies [15, 22, 26, 42]. By co-locating compute with individual banks or bank groups, PIM bypasses the TSV bus bottleneck and exposes full DRAM array bandwidth, an order-of-magnitude increase over the external HBM interface. However, compute units consume cell area, directly reducing storage capacity. Moreover, DRAM dies are manufactured on mature nodes optimized for cell density (e.g., 1??, 1??, 1c) rather than logic performance, and the tight area and power envelope restricts in-DRAM compute to simple GEMV operations. Commercial products such as Samsung HBM2- PIM [22] and SK Hynix AIM [26] adopt this approach, but their limited compute capability and reduced capacity make them insufficient for modern attention workloads.",
+        "bbox": [
+            81,
+            698,
+            485,
+            878
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "image",
+        "img_path": "images/f22ddfaa4734d35fafad2cd61fb1e7da2f406451340fd377bdc2b0a0da9cc833.jpg",
+        "image_caption": [
+            "Figure 2: PIM/PNM architecture overview."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            555,
+            106,
+            879,
+            204
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "chart",
+        "img_path": "images/6a1dbcab4029c4cede3b1112ffaba8a500e9b5b8d11ccb7ca1532f95bfa20e6f.jpg",
+        "content": "",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "bbox": [
+            521,
+            248,
+            694,
+            357
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "chart",
+        "img_path": "images/9d4f95ac67de422f814ba3bea392387c062fb54411a7463c86cfcfc7a539ff11.jpg",
+        "content": "",
+        "chart_caption": [
+            "(a) Compute and HBM BW utilization",
+            "(b) Power breakdown (estimated)",
+            "Figure 3: Profiling of H100 (a) hardware utilization and (b) power consumption for Qwen3-235B attention (batch=1)."
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            700,
+            251,
+            921,
+            357
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Processing near memory (PNM) integrates compute units into the logic die [28, 36], incurring no capacity penalty. Because the logic-die process node is independent of the DRAM array, PNM permits far more complex logic than PIM, especially from HBM4 onward where logic dies move to ≤5,nm [17], providing sufficient transistor density for sophisticated logic. PNM alone does not increase per-cube bandwidth, but replacing GPU compute dies with additional PNM-equipped cubes roughly doubling the aggregate package bandwidth. Area and power, however, remain binding constraints: the logic die already hosts the memory controller and PHY, and sits beneath DRAM arrays that dissipate substantial heat. Excessive power risks thermal violations and DRAM errors, so the added compute must be carefully budgeted, motivating the microarchitecture choices in subsection 4.1.",
+        "bbox": [
+            513,
+            439,
+            915,
+            633
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "3 Motivation",
+        "text_level": 2,
+        "bbox": [
+            514,
+            643,
+            637,
+            659
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "3.1 Limitation of GPUs",
+        "text_level": 2,
+        "bbox": [
+            514,
+            664,
+            718,
+            678
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Most existing LLM serving systems rely on GPUs for decode attention. However, GPUs are architected for compute throughput, making them a poor fit for attention, which is memory-bound. As shown in Figure 3(a), HBM bandwidth is nearly saturated at over 90% utilization while GPU compute units remain largely idle at under 5%, representing significant area and power waste.",
+        "bbox": [
+            513,
+            683,
+            915,
+            766
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "The roofline analysis in Figure 4 confirms this mismatch. The arithmetic intensity of the attention kernel falls far below the GPU’s compute-to-bandwidth ratio, placing it in the memory-bound regime where additional compute yields no performance benefit. Motivated by this observation, AMMA replaces GPU compute dies with HBM-PNM cubes to provide substantially higher aggregated memory bandwidth, demonstrating strong potential to accelerate reasoning and agentic workloads that require extremely long contexts.",
+        "bbox": [
+            513,
+            765,
+            916,
+            877
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            83,
+            75,
+            568,
+            88
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "page_number",
+        "text": "3",
+        "bbox": [
+            493,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            81,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "chart",
+        "img_path": "images/3f4e8e4546c8ac80c3a434cd16869ae6fc05af21c61b6259aa000f6cf9532e77.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 4: A roofline analysis of Rubin and AMMA."
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            101,
+            104,
+            462,
+            194
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "3.2 Power Breakdown of GPU",
+        "text_level": 2,
+        "bbox": [
+            83,
+            243,
+            341,
+            257
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "To understand how GPUs spend their power budget, we profile an H100 running Qwen3-235B [61] attention at batch size 1, using NVML [39] for measurement and CACTI [35] for modeling. The result in Figure 3(b) reveals two counter-intuitive observations.",
+        "bbox": [
+            81,
+            262,
+            482,
+            318
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "GPUs reach TDP even on memory-bound workloads. Longcontext attention, utilizing only 5% of available compute, is expected to draw far less power than TDP. However, real measurement shows 693 W average power, within 1% of H100’s 700 W TDP. With static power at 125 W and total HBM power under 200 W, roughly 370 W remains unaccounted for. Our breakdown traces this to the NoC, LLC, and non-compute SM logic, whose combined consumption grows with context length as more SMs are activated for parallelism. Their compute units stay idle, but the surrounding data-movement and control fabric must still be powered. Because AMMA operates under a far tighter power envelope than a discrete GPU, adopting a GPU-like microarchitecture is infeasible.",
+        "bbox": [
+            81,
+            318,
+            485,
+            483
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "The LLC consumes significant power yet contributes little. The LLC alone dissipates 130 W during long-context attention while achieving a near-100% miss rate, as the working set far exceeds LLC capacity, and the low arithmetic intensity affords limited data reuse chances. The same applies to register files and shared memory, all provisioned to exploit data reuse that attention workloads simply do not exhibit, making them an area and power liability rather than a performance asset.",
+        "bbox": [
+            81,
+            483,
+            483,
+            593
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "These findings confirm that GPU microarchitectural conventions are ill-suited to AMMA. A dedicated logic-die architecture that channels its area and power budget toward fully exploiting HBM bandwidth is therefore essential.",
+        "bbox": [
+            81,
+            593,
+            483,
+            650
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "3.3 Limitations of Prior PIM/PNM Proposals",
+        "text_level": 2,
+        "bbox": [
+            83,
+            660,
+            457,
+            676
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "Prior PIM/PNM works share two fundamental limitations , making them unsuitable for modern GQA/MLA attention.",
+        "bbox": [
+            83,
+            679,
+            482,
+            707
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "GPU-centric paradigm introduces communication overhead. Existing works such as AttAcc [42] treat the GPU as the central device for inter-cube communication. This works well for MHA, where sufficient KV heads allow each PIM device to independently handle one head via TP. However, GQA and MLA compress KV heads by 16–128×, so TP alone can no longer partition work across PIM devices (e.g., 64 devices vs. 4 KV heads), forcing context parallelism (CP) along the sequence dimension. CP introduces AllReduce, which is disastrous for GPU-centric PIM. As shown in Figure 5, AttAcc connects 8 GPUs and 64 PIM devices together via NVLink. When handling AllReduce, each GPU must collect data from 8 PIM devices first and then perform a cross-GPU reduction.",
+        "bbox": [
+            81,
+            707,
+            485,
+            875
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "chart",
+        "img_path": "images/7caf35def65a1c0d943309780ab508917f6db61937ec0857642e23bdf3c51f59.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 5: Deploying Qwen3-like GQA (4 KV heads) and a comparable MHA (64 KV heads), both with 64 Q heads, on prior PIM. Prior PIMs rely on GPUs for collective operations, making them unsuitable for GQA. Their compute power is also too low to exploit GQA’s reduced memory traffic."
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            517,
+            104,
+            911,
+            210
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "This communication overhead alone is 1.5× longer than the attention computation at 64K, expanding to 24× once sufficient compute is added to relieve the compute bottleneck discussed below. These results further assume an ideal NVLink latency of 900 ns with no kernel launch overhead, whereas our real-GPU profiling shows that a single 8 B transfer takes over 12,000 ns end-to-end.",
+        "bbox": [
+            513,
+            315,
+            915,
+            398
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "AMMA eliminates this bottleneck by departing from the GPUcentric paradigm. Each HBM cube carries its own logic die and functions as a fully autonomous accelerator. Multiple cubes interconnect through high-speed D2D links to form a standalone multi-chiplet attention processor requiring no host GPU.",
+        "bbox": [
+            513,
+            398,
+            916,
+            468
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "Insufficient compute power bottlenecks GQA. Most prior PIM designs place GEMV units in the DRAM die, which suffice for MHA but not for GQA. As shown in Figure 4, GQA increases arithmetic intensity by 16–32× through KV head sharing, rendering prior architectures compute-bound. Figure 5 confirms that although GQA reduces memory traffic by 16× over MHA, total attention latency shows no improvement due to this bottleneck. This shift necessitates GEMM-capable units far too large for DRAM dies, driving a migration to logic-die PNM. Duplex [65] has explored this direction, yet its ∼28,nm logic-die process severely constrains the design space. We propose AMMA at this turning point, where advanced logic-die processes make sophisticated microarchitecture feasible and unlock new potential for memory-centric acceleration.",
+        "bbox": [
+            511,
+            468,
+            916,
+            650
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "4 Architecture",
+        "text_level": 2,
+        "bbox": [
+            514,
+            660,
+            650,
+            674
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "4.1 Overview",
+        "text_level": 2,
+        "bbox": [
+            514,
+            680,
+            638,
+            694
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "The AMMA architecture is illustrated in Figure 6. Each chip package arranges 16 HBM-NMP cubes in a 4×4 2D mesh, where each cube integrates an HBM stack with a PNM-enabled logic die and communicates through high-speed D2D links. Because attention workloads differ fundamentally from conventional GPU workloads in access patterns and resource balance, AMMA departs from GPU-style designs and adopts a microarchitecture guided by three principles.",
+        "bbox": [
+            513,
+            698,
+            915,
+            795
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "(P1) Many small SAs over few large ones. Decode attention’s ?? dimension is tiny (1–32, set by batch size or Q-heads per KVhead in GQA), so a TPU-style 128×128 array would leave >87% of PEs idle. We instead deploy 96 16×16 systolic arrays, sized to match the workload’s narrow ?? and keep every PE fully occupied while delivering the same aggregate throughput. We choose systolic arrays over vector units because SAs reuse each operand across 16",
+        "bbox": [
+            513,
+            795,
+            916,
+            893
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "page_number",
+        "text": "4",
+        "bbox": [
+            495,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 3
+    },
+    {
+        "type": "text",
+        "text": "PEs, reducing the required SRAM read bandwidth by 16× and thus significantly lowering area and power overhead.",
+        "bbox": [
+            83,
+            107,
+            482,
+            135
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "(P2) LLC-free architecture. An LLC is unnecessary from both the architecture and workload perspectives. From the architecture side, a GPU LLC amplifies effective bandwidth to bridge the gap between compute and memory bandwidth. AMMA, however, sizes compute to match raw HBM bandwidth, naturally eliminating this gap. From the workload side, an LLC harnesses data reuse to reduce redundant DRAM accesses, yet in low-latency decode attention with small batch sizes (??=1–32), the KV cache and input requests stream through only once, leaving little reuse to capture. Removing the LLC reclaims 20% of the power budget and substantial die area, which we redirect to useful compute.",
+        "bbox": [
+            81,
+            135,
+            483,
+            286
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "(P3) Two-level crossbar for data sharing. Removing the LLC also removes its data-exchange role among cores. We replace it with a two-level crossbar that broadcasts shared inputs and collects partial outputs across the 96 SAs. On the input side, the same query vector is needed by all SAs working on different tiles, and the crossbar delivers it without redundant DRAM reads. On the output side, partial sums from multiple SAs under the are collected through the crossbar, avoiding costly DRAM traffic. We organize the crossbar hierarchically, with a local crossbar within each 8- SA core and a global crossbar across 12 cores, reducing area from√ $O ( N ^ { 2 } )$ to ?? (?? ?? ) compared with a flat design over all SAs.",
+        "bbox": [
+            81,
+            286,
+            483,
+            441
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.2 Microarchitecture Inside Cubes and Cores",
+        "text_level": 2,
+        "bbox": [
+            83,
+            452,
+            468,
+            467
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "The 16 cubes form a 2D mesh, with each cube connected to up to four neighbors via die-to-die (D2D) links. Within each cube, as shown in Figure 6(a), DRAM dies sit atop the logic die and are connected through micro bumps or hybrid-bonding pads. The logic die hosts the HBM PHY and memory controller in its standard region, while our added compute logic is added to enable PNM.",
+        "bbox": [
+            81,
+            469,
+            482,
+            553
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "As shown in Figure 6(b), each cube contains 12 compute cores, a memory controller, and four D2D ports, all connected through NoC. The 12 cores are further interconnected via the two-level crossbar described in P3, enabling query broadcast across cores computing different ?? -tiles and cross-core reduction of partial sums.",
+        "bbox": [
+            81,
+            553,
+            482,
+            622
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Each core contains an instruction front-end, a DMA engine, two input buffer banks, a cluster of 8 SAs, an output buffer, and a vector unit. The DMA engine streams data directly from HBM into percore buffers. Input Buf A holds the ??-matrix rows and feeds each slice to its corresponding SA by default, but can also broadcast shared rows to all 8 SAs via the local crossbar when data reuse opportunities arise. Distributed Input Buf B is partitioned across the SA cluster so that each SA receives its own ??-matrix slice with minimal wire length. Both input buffers are double-buffered to hide the 200 ns HBM access latency, with the DMA engine prefetching the next tile while SAs compute the current one. Each core totals 32 KB of SRAM (2×6.4 KB for Input Buf A, 2×6.4 KB for Distributed Input Buf B, and 6.4 KB for the Output Buf), yielding 3 MB per cube and 48 MB across all 16 cubes. This is over 2× smaller than H100 and over 6× smaller than Rubin, with proportional savings in power and area. The vector unit handles element-wise post-SA operations such as softmax and linear norm, reading from the output buffer in a pipeline that overlaps with the next tile’s SA computation.",
+        "bbox": [
+            81,
+            622,
+            485,
+            873
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.3 Systolic Array Dataflow",
+        "text_level": 2,
+        "bbox": [
+            514,
+            106,
+            753,
+            121
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "AMMA deploys 96 small 16×16 SAs operating in parallel with a small ?? dimension (??=1–16, set by batch size or the number of Q-heads per KV-head in GQA). TPU-style architectures pair a few large 128×128 SAs with weight-stationary dataflow, relying on large-batch workloads to supply a large ?? that keeps every PE busy. Our regime of many small arrays and small ?? demands a different dataflow and tiling strategy.",
+        "bbox": [
+            513,
+            123,
+            915,
+            222
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "As illustrated in Figure 7(a), each canonical SA dataflows keeps a different operand stationary and streams one GEMM dimension through the array, requiring that dimension to be large for high utilization: WS streams ??, IS streams ?? , and OS streams ??.",
+        "bbox": [
+            513,
+            222,
+            913,
+            276
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "We choose OS for AMMA because it is the only dataflow that suits our long-context, small-?? regime. WS is ruled out immediately since streaming only ??=1–16 rows through a 16×16 weight tile wastes the majority of PE cycles. IS appears attractive because ?? , the sequence length, is inherently large, but under IS each SA accumulates a partial output that grows with ?? , and collecting these partials across 96 parallel SAs incurs ?? (?? ) communication that worsens linearly as sequence length increases. OS avoids both problems, as ?? is large enough for streaming and every completed output tile is a fixed 16×16 block, making the cross-SA collection cost independent of sequence length.",
+        "bbox": [
+            513,
+            276,
+            915,
+            430
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "4.4 Tiling Strategy for High Utilization",
+        "text_level": 2,
+        "bbox": [
+            514,
+            440,
+            846,
+            455
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "With OS established, the remaining question is how to tile the GEMM dimensions across the 96 SAs to maximize utilization. We address this with two techniques: a tiling methodology that partitions ?? and ?? across SAs, and continuous tiling that pipelines consecutive tiles within each SA to eliminate inter-tile idle cycles.",
+        "bbox": [
+            513,
+            458,
+            915,
+            529
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Consider a GEMM $\\mathbf { C } = \\mathbf { A } \\mathbf { B }$ with shapes ??×?? and ??×?? . We tile ?? into ?? /16 column tiles and optionally tile ?? into $S _ { K }$ segments of depth $k { = } K / S _ { K }$ , yielding $T { = } S _ { K } { \\cdot } N / 1 6$ total output tiles of size 16×16. Let ??=96 denote the number of available SAs. Overall utilization decomposes as a product of two factors:",
+        "bbox": [
+            513,
+            529,
+            915,
+            598
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "equation",
+        "img_path": "images/fd8a15b7aee189f41c06d7a6c4b9f22e139f3e3782e331204a809ba1433f039c.jpg",
+        "text": "$$\nU _ { \\mathrm { t o t a l } } = \\underbrace { \\frac { \\operatorname* { m i n } ( T , P ) } { P } } _ { \\mathrm { f r a c t i o n ~ o f ~ S A s ~ b u s y } } \\quad \\underbrace { \\frac { k } { k + 2 ( M _ { \\mathrm { S A } } - 1 ) } } _ { \\mathrm { p e r - S A \\ e f f i c i e n c y } } ,\\tag{2}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            586,
+            599,
+            841,
+            651
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "where the first factor counts how many of the 96 SAs are busy, and the second captures the fill/drain pipeline overhead of $M _ { \\mathrm { S A } } - 1 { = } 1 5$ cycles at each end of a tile’s execution.",
+        "bbox": [
+            513,
+            655,
+            913,
+            696
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Tiling methodology: Expanding Equation 2 for the regime ?? ≤??, where not all SAs are busy, reveals a key insight:",
+        "bbox": [
+            513,
+            696,
+            913,
+            724
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "equation",
+        "img_path": "images/671a20381ddcb14751edeb9f5f270e43b0a0c2b1276518b81d1c892857e99e7b.jpg",
+        "text": "$$\n\\left. U _ { \\mathrm { t o t a l } } \\right| _ { T \\le P } = \\frac { ( N / 1 6 ) \\cdot K } { P \\left( k + 2 ( M _ { \\mathrm { S A } } - 1 ) \\right) } = \\frac { \\mathrm { c o n s t } } { k + 3 0 } .\\tag{3}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            588,
+            728,
+            839,
+            757
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "The numerator is fixed by the problem size and independent of tiling choices. The denominator shrinks as ?? decreases, so smaller per-tile depth yields higher utilization when SAs are underutilized. Splitting ?? creates more tiles, activating idle SAs, and the gain in parallelism outweighs the per-SA efficiency loss. Once all SAs are saturated (?? ≥??), the first factor locks to 1 and utilization becomes $k / ( k { + } 3 0 )$ , which grows with ??. Further splitting only hurts. This yields a simple principle: split ?? just enough to give every SA at least one tile, then stop.",
+        "bbox": [
+            513,
+            761,
+            915,
+            886
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            83,
+            75,
+            570,
+            88
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "page_number",
+        "text": "5",
+        "bbox": [
+            495,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 4
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            81,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "image",
+        "img_path": "images/012f37bbc055ac3d1359e82d7dde1a5e0a79936dc7eab3f2bbb42f0642d95898.jpg",
+        "image_caption": [
+            "Figure 6: AMMA architecture hierarchy. (a) Package and cube level integration and (b) Core and SA level microarchitecture."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            88,
+            109,
+            900,
+            241
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "image",
+        "img_path": "images/7f6d2679ee7dcb86abb202574d992585004789b5b98b713668c3c8ba3ddaa09e.jpg",
+        "image_caption": [
+            "Figure 7: (a) Three conventional SA dataflows: WS, OS, IS. (b) Tiling strategy for small ?? and large ?? . (c) Continuous tiling for large ?? : fill of tile ??+1 overlaps drain of tile ??."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            99,
+            292,
+            464,
+            493
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "We illustrate with two cases (??=96) in Figure 7 (b). When ?? =768, there are only 768/16=48 column tiles, fewer than the 96 SAs. Setting $S _ { K } { = } 2$ doubles the tile count to ?? =96, giving every SA exactly one tile while keeping the per-tile depth ??=??/2 well above ??SA. When ?? =3072, there are 3072/16=192 column tiles, already exceeding 96. No ??-splitting is needed $\\left( S _ { K } \\middle = 1 \\right)$ ), and each SA processes two consecutive tiles at full depth ??=??.",
+        "bbox": [
+            81,
+            574,
+            483,
+            671
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "Continuous tiling: When an SA handles multiple consecutive tiles, the default schedule serializes the drain of one tile and the fill of the next, leaving progressively freed PEs idle during the 15-cycle drain phase (Figure 7(c), “Default”). Our proposed continuous tiling eliminates this waste by immediately feeding the next tile’s data into PEs that the current tile has just released. As tile ?? drains from one end of the array, tile ??+1 fills from the other, fully overlapping the two phases. Double-buffered DMA prefetch ensures operand data is ready before each drain begins.",
+        "bbox": [
+            81,
+            671,
+            483,
+            796
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "If an SA processes ?? consecutive tiles, the fill/drain overhead of $2 ( M _ { \\mathrm { S A } } - 1 )$ cycles is paid only once for the entire run rather than once per tile:",
+        "bbox": [
+            81,
+            796,
+            482,
+            837
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "equation",
+        "img_path": "images/95a94670b4deb7670545a0d9529968ca3d839c4d26a27519f531ac89ff259d49.jpg",
+        "text": "$$\nU _ { \\mathrm { S A } } ^ { \\mathrm { c o n t } } ( k , n ) = \\frac { n k } { n k + 2 ( M _ { \\mathrm { S A } } - 1 ) } \\xrightarrow [ ] { n \\to \\infty } 1 .\\tag{4}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            160,
+            840,
+            403,
+            869
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "For ?? =3072 with ??=2 tiles per SA, continuous tiling improves per-SA efficiency from 52% to 67% when ?? = 32 (to 81% if ??=4). In longer contexts where each SA handles tens of tiles, all SAs achieve near-perfect utilization.",
+        "bbox": [
+            513,
+            295,
+            915,
+            351
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "5 Intra-package Parallelism",
+        "text_level": 2,
+        "bbox": [
+            514,
+            361,
+            758,
+            377
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "The previous section described the compute workflow within each cube. We now address how to distribute the full attention pipeline across all 16 HBM-NMP cubes within a single chip.",
+        "bbox": [
+            513,
+            380,
+            915,
+            421
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "5.1 Default GPU-like Parallelism",
+        "text_level": 2,
+        "bbox": [
+            514,
+            433,
+            799,
+            446
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "Existing multi-GPU systems address a similar parallelism design question, but their fundamentally different constraints and goals make their solutions inapplicable to AMMA. GPU clusters typically set the TP degree below the number of KV heads and rely on data parallelism (DP) to scale aggregate throughput across requests (> 10,000). The TP degree is kept below the head count so that each TP group covers at least one complete KV head, because splitting a head across TP devices would require an AllReduce after every attention stage, dominating end-to-end latency at large TP degrees.",
+        "bbox": [
+            513,
+            452,
+            915,
+            577
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "Neither DP or TP transfers to AMMA. The design goal of AMMA is low latency for a small number of requests (1-32), not aggregate throughput across many concurrent requests, so DP provides no benefit. All 16 cubes must therefore cooperate on the same attention request simultaneously to meet the low-latency goal, making it essential to distribute both the weights and the KV cache across all cubes efficiently. Naïvely applying TP across all 16 cubes (Figure 8(a)) triggers 16-way AllGather and AllReduce operations at every attention stage, stretching communication across the full mesh diameter. What’s worse, TP16 necessitates data transmission volumn is proportional to sequence dimension, drastically increasing the latency considering the 1M context length.",
+        "bbox": [
+            513,
+            575,
+            916,
+            744
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "5.2 Two-Level Hybrid Parallelism",
+        "text_level": 2,
+        "bbox": [
+            514,
+            753,
+            803,
+            768
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "text",
+        "text": "To address this, we proposed a two-level hybrid parallelism scheme illustrated in Figure 8(b). We demonstrate with a configuration of 4 KV heads and 4 Q heads MHA for clarity, but the design generalizes to arbitrary head counts and attention mechanisms such as GQA. We first divide the 16 cubes into cube groups based on the number of KV heads. With 4 KV heads this yields 4 cube groups of 4 cubes each, where each group is shaped as a 2×2 sub-mesh rather than a",
+        "bbox": [
+            513,
+            772,
+            915,
+            869
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "page_number",
+        "text": "6",
+        "bbox": [
+            493,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 5
+    },
+    {
+        "type": "image",
+        "img_path": "images/bdbd2909330265f7d89e93615f849a48fc851f9c180efde44fcd2a9b75dcf023.jpg",
+        "image_caption": [
+            "Figure 8: Parallelism design for AMMA. (a) Naïve TP16 distributes every attention stage across all 16 cubes. (b) Our two-level hybrid parallelism maps KV heads to four cube groups via TP (Level 1), then partitions the KV cache by sequence within each group via CP (Level 2). (c) The same hierarchy combined with the reordered collective flow described in section 6."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            147,
+            104,
+            849,
+            523
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "1×4 strip to minimize the maximum hop count within a group and better support collective operations.",
+        "bbox": [
+            81,
+            603,
+            482,
+            630
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Level 1: map KV heads to cube groups with TP. Each cube group is assigned one KV head and stores the corresponding projection weights and KV-cache entries. Queries are partitioned accordingly, with each group handling all Q heads associated with its assigned KV head. The four groups then run in parallel to cover all heads. Because different KV heads are naturally independent during the QKV projection and attention stages, this assignment avoids any cross-group communication during the dominant KV-cache reads, leaving only a single AllReduce across cube groups at the end of the output projection.",
+        "bbox": [
+            81,
+            630,
+            483,
+            768
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Level 2: splitting the KV cache within each group using CP. Inside each four-cube group, the cubes cooperate to compute attention for one KV head. To fully exploit the aggregated HBM bandwidth, we split the KV cache along the sequence dimension across the four cubes. During decode, the query is broadcast within the group, each cube computes attention over its local sequence shard, and the group combines partial results to form the final perhead output. This introduces one AllGather and one AllReduce, but unlike the 16-way collectives in naïve TP-16, both are confined to the four-cube sub-mesh with communication volume independent of sequence length, greatly reducing overhead.",
+        "bbox": [
+            81,
+            768,
+            485,
+            893
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            513,
+            603,
+            913,
+            630
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Together, the two levels form a TP+CP hybrid that confines the bulk of data movement to local neighborhoods and ensures no cross-cube communication scales with the sequence length, while still engaging all 16 cubes for aggregate bandwidth. This TP+CP combination is common in distributed training on GPU clusters but rarely used during inference, because CP operates across discrete chips connected by NVLink and the inter-chip latency makes it impractical for latency-sensitive single-request serving. On AMMA, however, the cubes within a group reside on the same die and communicate through D2D links with far lower latency and higher bandwidth, making CP practical and profitable at inference time.",
+        "bbox": [
+            513,
+            630,
+            915,
+            784
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "6 Collective Communication Optimization",
+        "text_level": 2,
+        "bbox": [
+            514,
+            795,
+            877,
+            809
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "The two-level hybrid parallelism introduced in section 5 confines every collective to local neighbors and eliminates sequence-lengthdependent traffic. We now go one step further and reduce the number of collectives on the critical path by redesigning the communication flow around the output projection stage.",
+        "bbox": [
+            513,
+            813,
+            916,
+            882
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            83,
+            75,
+            570,
+            88
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "page_number",
+        "text": "7",
+        "bbox": [
+            493,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 6
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            81,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "image",
+        "img_path": "images/172b997f0c7c44b3ad2ed0bd77be9ab298d7cd2b058d86a2df123dbf08a2221c.jpg",
+        "image_caption": [
+            "(b) Our reordered collective operation ow to reduce communication overhead",
+            "Figure 9: Reordered collective operation flow for proj O. (a) Default two-level hybrid flow. (b) Our reordered flow."
+        ],
+        "image_footnote": [],
+        "bbox": [
+            125,
+            103,
+            869,
+            327
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "6.1 Reordered Collective Flow",
+        "text_level": 2,
+        "bbox": [
+            83,
+            392,
+            343,
+            406
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The default and our proposed collective operation flow for our 2-level hybrid parallelism is illustrated in Figure 9. We use the following notation throughout this section. A superscript ?? denotes the cube group (Level-1 index) and ?? the cube within that group (Level-2 index). $S ^ { m n }$ is a tensor sliced at both levels, while ????(??) indicates a partial sum over cube ?? that is sliced only at the group level. For the weight matrix, $W _ { O } ^ { m n [ y x ] }$ means the Level-1 partition is along the ?? (input) dimension and the Level-2 partition is along the ?? (output) dimension. In the figure, hatched blocks represent partial sums that require reduction across cubes, and solid blocks represent data duplicated across cubes.",
+        "bbox": [
+            81,
+            410,
+            483,
+            564
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The default collective flow is demonstrated in Figure 9(a). After the core attention computation, each cube ?? in group ?? holds a partial-sum activation $A ^ { m ( n ) }$ that must be reduced across its group. The default approach applies a full intra-group AllReduce (ReduceScatter followed by AllGather) to reconstruct the complete attention output $A ^ { m }$ on every cube. Each cube then multiplies $A ^ { m }$ by its local weight shard $W _ { O } ^ { m n [ y x ] }$ . Finally, a second AllReduce across groups accumulates the per-head results into the final output.",
+        "bbox": [
+            81,
+            564,
+            483,
+            678
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "This default flow contains two sources of redundancy. First, the intra-group AllGather replicates the full attention output onto every cube, yet the subsequent cross-group collective immediately scatters and re-reduces these outputs. Second, the cross-group AllReduce broadcasts the final result to every cube in the package, even though AMMA operates under a disaggregated serving model (Figure 1) where only a single destination cube needs to forward the result to the remote FFN accelerator.",
+        "bbox": [
+            81,
+            678,
+            483,
+            787
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "We address both inefficiencies with two coordinated changes, illustrated in Figure 9(b). For the first, we replace the intra-group AllReduce with a ReduceScatter alone, so each cube ?? retains only a distinct scatter slice $A ^ { m n }$ rather than the full output. To match this narrower input, we reslice the projection weight from $W _ { O } ^ { m n [ y x ] }$ to $W _ { O } ^ { m n [ y y ] }$ , switching the Level-2 partition axis from the output dimension to the input dimension. Each cube then computes",
+        "bbox": [
+            81,
+            787,
+            483,
+            890
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "$A ^ { m n } W _ { O } ^ { m n [ y y ] }$ independently, producing a partial-sum output slice ${ \\cal O } ^ { ( m ) ( n ) }$ with no weight duplication, which also eliminates the post-projection AllGather required in the default flow. For the second, we replace the cross-group AllReduce with a point-to-point Reduce to the single destination cube, saving roughly half the traffic. Together, these changes remove two AllGather operations and downgrade one AllReduce to a Reduce, while leaving per-cube compute and memory footprints unchanged.",
+        "bbox": [
+            511,
+            391,
+            946,
+            505
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "6.2 Correctness of the Reordered Flow",
+        "text_level": 2,
+        "bbox": [
+            514,
+            515,
+            841,
+            530
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The reordered flow is elegant, but one piece of the puzzle remains: the softmax. The attention weight for key position ?? is",
+        "bbox": [
+            513,
+            534,
+            915,
+            561
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "equation",
+        "img_path": "images/7c79298cb7eb4677c5a7e6309a7813978c15da114efd8609bef9998fd8f346c5.jpg",
+        "text": "$$\n\\operatorname { s o f t m a x } ( s _ { j } ) = { \\frac { e ^ { s _ { j } - m } } { \\ell } } , \\qquad m = \\operatorname* { m a x } _ { k } s _ { k } , \\quad \\ell = \\sum _ { k } e ^ { s _ { k } - m } ,\\tag{5}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            544,
+            564,
+            883,
+            597
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "where $s _ { j } = \\mathbf { q } ^ { \\top } \\mathbf { k } _ { j } / \\sqrt { d }$ . Both ?? and ℓ range over all key positions, yet context parallelism slices the KV cache so that each cube sees only a subset. Two questions arise: (1) can partial softmax results from individual cubes be combined to recover the exact global output, and (2) does inserting $\\mathbf { W } _ { O }$ between the per-cube attention and the cross-cube reduction preserve correctness?",
+        "bbox": [
+            513,
+            603,
+            915,
+            686
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The first question has been answered by prior works. FlashAttention [10] shows from a temporal perspective that attention can be computed incrementally over sequential tiles within a single device: each tile ?? produces a local output ${ \\bf a } _ { n }$ together with local softmax statistics $( m _ { n }$ and $\\ell _ { n } )$ , and the correct global output is recovered as",
+        "bbox": [
+            513,
+            686,
+            916,
+            757
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "equation",
+        "img_path": "images/19f857a12c2dccb479decaf9e02748659bae2f8d84af13d41839887b0aeac8bc.jpg",
+        "text": "$$\n{ \\bf a } = \\sum _ { n } \\alpha _ { n } { \\bf a } _ { n } , \\alpha _ { n } = \\frac { e ^ { m _ { n } - m } \\ell _ { n } } { \\ell } , \\ell = \\sum _ { n } e ^ { m _ { n } - m } \\ell _ { n } ,\\tag{6}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            534,
+            760,
+            877,
+            790
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "where $m = \\operatorname* { m a x } _ { n } m _ { n }$ fl. Ring Attention [31] extends the same principle from the spatial perspective, confirming that parallel devices can each compute their tile independently and combine results with the identical correction.",
+        "bbox": [
+            513,
+            795,
+            915,
+            849
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "The second question is specific to our reordered flow but equally straightforward to resolve. The correction factor $\\alpha _ { n }$ in Equation 6 is a per-query-position scalar while the output projection $W _ { O }$ is a linear map along feature dimension. The two commut:",
+        "bbox": [
+            513,
+            849,
+            915,
+            892
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "page_number",
+        "text": "8",
+        "bbox": [
+            493,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 7
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            81,
+            107,
+            415,
+            121
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "equation",
+        "img_path": "images/6f5a52a242c0524efe28c521969d1f6a4c5f7a9be5d03f34d6e6770a00074235.jpg",
+        "text": "$$\n\\Bigl ( \\sum _ { n } \\alpha _ { n } { \\bf a } _ { n } \\Bigr ) { \\bf W } _ { O } \\ = \\ \\sum _ { n } \\alpha _ { n } \\bigl ( { \\bf a } _ { n } { \\bf W } _ { O } \\bigr ) .\\tag{7}\n$$",
+        "text_format": "latex",
+        "bbox": [
+            174,
+            125,
+            390,
+            154
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "This means each cube can project first and reduce after, as long as the ReduceScatter performs the weighted sum in Equation 7 rather than a plain sum. In practice, each cube simply piggybacks $( m _ { n } , \\ell _ { n } )$ alongside the projected output, requiring no extra communication.",
+        "bbox": [
+            81,
+            156,
+            483,
+            213
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "7 Experiments",
+        "text_level": 2,
+        "bbox": [
+            83,
+            223,
+            220,
+            238
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Methodology. We combine simulation with real-GPU profiling to evaluate the performance of AMMA. For single-cube performance, we model each HBM-NMP cube using ScaleSim [47], an open-source systolic-array simulator. For multi-cube performance, we use AstraSim [46, 58], replacing its default GPU parameters with our HBM-NMP cube specifications and ingesting the per-cube results from ScaleSim. For GPU baselines, we collect end-to-end latency on an 8×H100 server across a range of batch sizes and sequence lengths. Because Rubin is not yet publicly available, we project its performance by scaling the H100 measurements with Rubin’s published bandwidth and compute specifications while preserving the measured utilization ratios.",
+        "bbox": [
+            81,
+            242,
+            485,
+            409
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Metrics. We use latency as the primary performance metric, as it directly reflects user-facing serving quality. We also report energy efficiency (Token/J) and power consumption (W), which are of primary concern to data center operators.",
+        "bbox": [
+            81,
+            409,
+            483,
+            463
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Hardware Configurations. Table 1 summarizes the hardware parameters used in our evaluation. For NuePIM [15], we scale the NPU parameters to Rubin and the PIM parameters to HBM4 for a fair comparison. The on-bank PIM, equipped with GEMV units on the DRAM dies, provides 9× higher bandwidth than the HBM interface, but offers limited compute capability. For AMMA, we model the inter-cube D2D latency as a fixed 15 ns per hop, following the UCIe 3.0 protocol [54]. Each cube delivers 96 TFLOPS using 96 16 × 16 systolic arrays operating at 2 GHz, yielding an aggregate throughput of 1536 TFLOPS for the full chip. We also compare against variants of our mapping strategy, all implemented on the AMMA architecture. We use TP16 to denote default GPU-like tensor parallelism across HBM cubes, HP for our two-level hybrid mapping alone, and HP\\_RO for the full design combining hybrid mapping with reordered scheduling.",
+        "bbox": [
+            81,
+            463,
+            483,
+            671
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Models and workload. We evaluate on both GQA and MLA models: Qwen3-235B and Llama4-Maverick for GQA, and DeepSeek-V3 for MLA. Our modeled workloads include QKV projection, core attention, and output projection. We exclude MoE operations because both current systems and emerging industrial designs exhibit a clear trend toward attention–MoE disaggregation, where dedicated hardware such as LPUs or GPUs handles MoE while AMMA serves as the attention engine within a heterogeneous system.",
+        "bbox": [
+            81,
+            671,
+            485,
+            784
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "7.1 Latency",
+        "text_level": 2,
+        "bbox": [
+            83,
+            794,
+            194,
+            809
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Results on GQA models: Figure 10 reports per-layer decode latency speedup across two GQA models, Qwen and Llama, all normalized to a single H100. AMMA achieves the highest speedup in every configuration: 12.0–16.3× over H100 at BS=1, sustaining",
+        "bbox": [
+            81,
+            811,
+            485,
+            868
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "table",
+        "img_path": "images/6678410b56db25ced66f40f7557e5ab5c9b1649e1b8de7c5bc2aad48797f4e75.jpg",
+        "table_caption": [
+            "Table 1: Hardware configurations"
+        ],
+        "table_footnote": [],
+        "table_body": "<table><tr><td></td><td>H100</td><td>Rubin</td><td>NuePIM GPU/PIM</td><td>Ours (16 Cubes)</td></tr><tr><td>Compute (FP8 TFLOPS)</td><td>1978</td><td>17500</td><td>17500/198</td><td>1536</td></tr><tr><td>HBM Type</td><td>HBM3</td><td>HBM4</td><td>HBM4+PIM</td><td>HBM4+PNM</td></tr><tr><td>Tot HBM BW (TB/s)</td><td>3.35</td><td>22</td><td>22/198</td><td>44</td></tr><tr><td>HBM BW per cube (TB/s)</td><td>0.67</td><td>2.75</td><td>2.75/24.75</td><td>2.75</td></tr><tr><td>TDP (W)</td><td>700</td><td>2200</td><td>1600/1046</td><td>1440</td></tr><tr><td colspan=\"5\">C2C Connection Spec</td></tr><tr><td colspan=\"5\">C2C NVLink: latency=900ns,</td></tr><tr><td colspan=\"5\">Dual Dir BW=360o GB/s for Ruibin and 90o GB/s for H100</td></tr><tr><td colspan=\"5\">D2D Connection Spec D2D UCIe3.0 for AMMA:latency=15ns (adapter latency=4ns (TX+RX),</td></tr><tr><td colspan=\"5\">PHY latency=10ns (TX+RX),channel propagaton delay=1ns.) BW=1500 GB/s</td></tr><tr><td colspan=\"5\">Power Sepc</td></tr><tr><td colspan=\"5\">HBM3 Cube + PHY: 40W/cube,HBM4 Cube + PHY: 75W/cube,</td></tr><tr><td colspan=\"5\">H100 Compute Die: 50oW/Die,Rubin Compute Die: 80oW/Die, AMMA: 15W/Cube and 15Wx16=240W/Chip</td></tr></table>",
+        "bbox": [
+            549,
+            131,
+            879,
+            343
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "13–20× at BS=32, thanks to integrating more HBM4 cubes per package (16 vs. 5 HBM3e) and aggregating 40,TB/s bandwidth—11.9× that of H100.",
+        "bbox": [
+            513,
+            364,
+            915,
+            406
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Against Rubin (8 HBM4 cubes), we maintain a stable 1.8–2.5× lead. Even against Rubin TP2, which matches our aggregate bandwidth, we retain 1.5–2.4× at short-to-medium sequences, narrowing to 1.1× only at 1M tokens where the large KV-cache volume amortizes Rubin’s inter-chip NVLink overhead. Despite this modest gap at 1M, our design delivers 2.8× better energy efficiency (Figure 11).",
+        "bbox": [
+            513,
+            406,
+            916,
+            489
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Compared with the PIM baseline NeuPIMs, we hold a 3.4× advantage on Qwen3-235B and 1.4× on Llama4-Maverick. NeuPIMs still relies on a GPU for projection layers, leaving them memory-bound, and its bank-level PIM units offer high raw aggregated bandwidth (4.5× than ours) but insufficient compute throughput, making GQA compute-bound and stranding most of that bandwidth.",
+        "bbox": [
+            513,
+            489,
+            915,
+            573
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Results on MLA Model. On DeepSeek V3 with MLA, we observe a markedly different trend. At short sequences (4K), projection dominates and AMMA outperforms Rubin by 1.9× thanks to its bandwidth advantage. As sequence length grows and attention becomes dominant, however, Rubin surpasses AMMA by up to 2.9×: MLA exhibits roughly 8× higher arithmetic intensity than standard GQA, making attention compute-bound under AMMA’s percube compute budget. Upgrading the per-cube computing power to 512,TFLOPS restores AMMA’s lead to 1.8–2.1× across all configurations, suggesting that single-chip MLA deployment demands higher compute density. In practice, area and power budget can be reallocated from D2D bandwidth to additional compute units.",
+        "bbox": [
+            513,
+            573,
+            916,
+            739
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Notably, compute is no longer a bottleneck when deploying MLA across multiple devices. Since DeepSeek V3 has only one KV head, frameworks such as SGLang split the Q heads and replicate the KV cache across devices under TP2–4. This lowers per-device arithmetic intensity, bringing it well within AMMA’s compute-tobandwidth sweet spot and preserving our latency advantage.",
+        "bbox": [
+            511,
+            739,
+            915,
+            823
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "7.2 Energy and Power",
+        "text_level": 2,
+        "bbox": [
+            514,
+            833,
+            709,
+            849
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "The top of Figure 11 shows that AMMA achieves 5.6–6.6× higher energy efficiency (Token/J) than H100 consistently, with a stable 2.6–3.1× advantage over Rubin. Against Rubin TP2, the gap ranges",
+        "bbox": [
+            513,
+            852,
+            915,
+            895
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            81,
+            75,
+            570,
+            88
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "page_number",
+        "text": "9",
+        "bbox": [
+            493,
+            900,
+            503,
+            909
+        ],
+        "page_idx": 8
+    },
+    {
+        "type": "text",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            81,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "chart",
+        "img_path": "images/ec0a06303c6580272290b96026a35ba62475bc61da43a143e7ef636d970a6b95.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 10: Decode latency speedup, normalized to H100."
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            111,
+            106,
+            892,
+            333
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "chart",
+        "img_path": "images/2b7cc10bc4e900f7d8c706773aacbe86a3b0b789666d836224275d72d6258b0d.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 11: Energy and power analysis"
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            91,
+            385,
+            475,
+            575
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "from 2.8× at 1M to 4.8× at 4K, as TP2’s doubled static power and NVLink overhead erode efficiency at shorter sequences. Two factors underlie this result: our dedicated microarchitecture provisions only 10% of Rubin’s compute throughput, substantially reducing static power, and our LLC-free design with minimal on-chip SRAM eliminates redundant data movement, lowering dynamic power.",
+        "bbox": [
+            81,
+            627,
+            483,
+            710
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "The bottom of Figure 11 confirms these benefits from a power perspective: AMMA stays below 1500,W—1.4× lower than Rubin and 2.6× lower than Rubin TP2—while still delivering higher absolute performance than both.",
+        "bbox": [
+            81,
+            710,
+            483,
+            767
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "7.3 Ablation Study",
+        "text_level": 2,
+        "bbox": [
+            83,
+            776,
+            251,
+            792
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "As shown in Figure 12(a), HP\\_RO consistently achieves the highest speedup over the TP16 baseline, reaching 1.1× at 8K, 1.5× at 256K, and 1.6× at 1M. HP also outperforms TP16 but with slightly lower gains (1.1×, 1.4×, and 1.5×). The improvement over TP16 grows with sequence length because TP16 introduces communication volume proportional to the sequence length. Compared with HP, HP\\_RO shows a more pronounced advantage at short sequences because RO yields a fixed latency reduction that is increasingly diluted by attention compute as sequences grow.",
+        "bbox": [
+            81,
+            795,
+            483,
+            893
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "chart",
+        "img_path": "images/c328fa5cec00df064522cb5e286e62d44fb494abbe837f1c62eb53f766455fae.jpg",
+        "content": "",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "bbox": [
+            517,
+            386,
+            717,
+            491
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "chart",
+        "img_path": "images/9a3091f5cd56383ca139c1a6e4f30932617486ceb4403eef8cd428382f6693e7.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 12: Ablation study"
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            722,
+            385,
+            910,
+            491
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            514,
+            541,
+            913,
+            569
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "Since most gains stem from reduced communication, Figure 12(b) isolates communication-only speedup. HP\\_RO delivers 2.7×, 17.7×, and 65.4× communication speedup at 8K, 256K, and 1M, respectively, compared to 1.3×, 10.0×, and 36.8× for HP alone.",
+        "bbox": [
+            513,
+            569,
+            915,
+            625
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "7.4 Exploration on Batch Size",
+        "text_level": 2,
+        "bbox": [
+            514,
+            636,
+            769,
+            651
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "Since low-latency serving typically involves batch sizes of 1–32, we study how batch size affects the latency-throughput trade-off. As shown in Figure 14(a) and (b), when the batch size increases from 1 to 32, total system throughput improves from 0.223 to 0.478,tok/??s (2.14×), but latency also worsens by 30×. The throughput improvement arises because batching increases the arithmetic intensity of projection operations, allowing AMMA’s computing power to be more fully utilized. However, the 30× latency degradation occurs because attention does not benefit from batching, since the query of each request only attends to its own KV cache. As a result, the attention computation for the entire batch must be handled request by request, and the output projection can only begin after the attention of all requests has completed, leading to longer latency.",
+        "bbox": [
+            513,
+            655,
+            915,
+            835
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "text",
+        "text": "The flattening trend of the red line in Figure 14(a) further indicates that the computing power of AMMA is already saturated when the batch size reaches 16. Increasing the batch size beyond this point yields no further throughput improvement. This is fundamentally different from GPUs, where a batch size of 200–400 is typically required to fully utilize all available computing power.",
+        "bbox": [
+            513,
+            834,
+            916,
+            877
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "page_number",
+        "text": "10",
+        "bbox": [
+            493,
+            900,
+            506,
+            910
+        ],
+        "page_idx": 9
+    },
+    {
+        "type": "chart",
+        "img_path": "images/f7dd23f7de08268110347c523fc3b5be33a132fc2d71fae8cb43cca26cd5e23d.jpg",
+        "content": "",
+        "chart_caption": [],
+        "chart_footnote": [],
+        "bbox": [
+            107,
+            104,
+            462,
+            330
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "chart",
+        "img_path": "images/ae1670cc1cfc3ca8693a0371098c3be512db900b567ec098237126ff74e1e1ce.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 13: Per-layer decode latency breakdown on Qwen3",
+            "Figure 14: Batch size exploration for Qwen3-235B at seq=64K. (a) Throughput vs. batch size . (b) End-to-end latency vs. batch size. (c) Throughput vs. per-user generation speed (TPS/User)."
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            88,
+            376,
+            478,
+            492
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            83,
+            569,
+            483,
+            611
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "To better contextualize the overall performance of AMMA, we present the Pareto frontier in Figure 12(c) along with a comparison to NVIDIA GPUs. The results show that for long-context attention workloads, regardless of batch size, AMMA consistently outperforms GPUs, achieving 14–16× higher throughput than the H100 at comparable or lower power consumption.",
+        "bbox": [
+            81,
+            611,
+            485,
+            695
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "7.5 Time Breakdown",
+        "text_level": 2,
+        "bbox": [
+            83,
+            705,
+            269,
+            719
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "We provide a per-layer decode latency breakdown in Figure 13 to analyze how Proj QKV, Attention, Proj O, and Communication each contribute to the total latency.",
+        "bbox": [
+            81,
+            723,
+            482,
+            765
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "At short sequences, projection dominates compute time: at BS=1 and Seq=8K, Proj QKV and Proj O together account for 85% of AMMA(HP+RO)’s compute, while attention contributes only 15%. As sequence length grows to 128K, attention scales proportionally and becomes dominant, reaching 60% at BS=1 and 86% at BS=4, since each batch item’s KV cache must be streamed independently. By distributing weights and KV cache across 16 HBM cubes with PNM, AMMA achieves 40,TB/s aggregate bandwidth (vs. Rubin’s",
+        "bbox": [
+            81,
+            765,
+            485,
+            877
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "chart",
+        "img_path": "images/fb9356c3663e89921dc20c41dec463c64f4a825df55e4d96961cfb0638929b85.jpg",
+        "content": "",
+        "chart_caption": [
+            "Figure 15: Hardware parameter exploration on Qwen3-235B"
+        ],
+        "chart_footnote": [],
+        "bbox": [
+            540,
+            104,
+            887,
+            338
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "8,TB/s), reducing Proj QKV by 1.76×, Proj O by 2.57×, and attention by 3.89× compared to Rubin.",
+        "bbox": [
+            514,
+            391,
+            913,
+            420
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "7.6 Exploration on Hardware Parameters",
+        "text_level": 2,
+        "bbox": [
+            514,
+            431,
+            864,
+            445
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "We explore how per-cube compute power and D2D bandwidth affect total latency, offering hardware designers guidance for navigating area and power trade-offs on the logic die. We sweep compute power from 8 to 256,TFLOPS and D2D link bandwidth from 0.5 to 2.5,TB/s. Results are shown in Figure 15, where blue indicates low latency and red indicates high latency.",
+        "bbox": [
+            513,
+            449,
+            915,
+            532
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "Our exploration reveals that compute power is more critical factor than D2D bandwidth for two reasons. First, our hybrid parallelism and reordered collectives already minimize inter-cube communication, leaving little room for bandwidth improvements to help. Second, at low batch sizes (1–32), D2D transfer volumes are small and latency is dominated by fixed startup delay rather than transmission time, so higher link bandwidth yields minimal returns.",
+        "bbox": [
+            513,
+            532,
+            916,
+            628
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "We also observe a clear compute saturation ceiling. Under the Qwen3 workload, per-cube compute beyond 96,TFLOPS yields virtually no improvement, as all operations, including projection and attention, become memory-bound at that point. In this regime, reallocating the remaining power budget toward higher HBM frequency would be more effective than adding compute units.",
+        "bbox": [
+            513,
+            628,
+            916,
+            713
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "8 Related Work",
+        "text_level": 2,
+        "bbox": [
+            514,
+            723,
+            660,
+            738
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "GPU-centric long-context serving: Numerous works [9, 16, 24, 30, 56, 59, 66, 68] have improved long-context LLM serving on GPUcentric systems. For example, the FlashDecoding series focuses on optimizing decode-phase attention kernels [9, 16], while DistServe, Infinite-LLM, and LoongServe tackle long-context attention serving across large-scale multi-GPU clusters [30, 59, 66]. MegaScale-Infer and Step-3 further propose disaggregating attention and FFN computation onto separate GPU pools for independent scaling [56, 68]. However, these works still optimize within a GPU-centric design space, which may not yield the most efficient solution given the fundamental mismatch between the compute-rich nature of GPUs and the memory-bound characteristics of decode-phase attention. PIM/NMP architecture: Numerous works [11, 14, 19–21, 25–27, 64] have explored accelerating memory-bound workloads by moving computation into or near memory. For example, several PIM designs across GDDR, DDR, HBM, and LPDDR demonstrate the potential of memory-side compute for bandwidth-limited kernels such as embedding lookups, reductions, and others [11, 14, 19, 25– 27], while NMP architectures such as RecNMP [20], NMP-PAK [20], and Grande [64] target domain-specific workloads including recommendation, graph analytics, and genome processing.",
+        "bbox": [
+            513,
+            742,
+            916,
+            881
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            83,
+            75,
+            570,
+            88
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "page_number",
+        "text": "11",
+        "bbox": [
+            491,
+            900,
+            506,
+            910
+        ],
+        "page_idx": 10
+    },
+    {
+        "type": "text",
+        "text": "",
+        "bbox": [
+            81,
+            107,
+            483,
+            260
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "Memory-side architectures for LLM: Memory-side architectures such as PIM and PNM can be directly applied to LLM workloads. One line of work pushes attention computation closer to memory using PIM-style architectures, including AttAcc, TransPIM, LP-Spec, AttenPIM, and the more recent long-context-oriented LoL-PIM [7, 14, 23, 42, 67]. Another line reduces attention cost through memory-side filtering or retrieval: DReX [45] and LongSight [44] retrieve only the most relevant distant keys from memory-side hardware while leaving dense sliding-window attention and final hybrid computation on the GPU. Although these works directly target long-context scaling, they still rely on the GPU as a central hub for communication and scheduling. In contrast, AMMA completely replaces GPU compute dies with HBM-NMP cubes and treats the memory-side device itself as a first-class accelerator, opening a new avenue for memory-centric architecture.",
+        "bbox": [
+            81,
+            260,
+            485,
+            467
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "9 Conclusion",
+        "text_level": 2,
+        "bbox": [
+            83,
+            478,
+            209,
+            492
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "We presented AMMA, a multi-chiplet HBM-PNM architecture that replaces GPU compute dies with PNM-enabled HBM cubes, serving as a standalone, memory-centric accelerator for long-context decode attention. Through co-design of a dedicated logic-die microarchitecture, two-level hybrid parallelism, and reordered collective communication, AMMA fully exploits aggregated internal HBM bandwidth while keeping inter-cube data movement minimal. Our design-space exploration further reveals actionable trade-offs between compute and D2D bandwidth under area and power constraints. We hope this work encourages the community to realize the importance and potential of memory-centric architecture in future heterogeneous and disaggregation-based serving systems.",
+        "bbox": [
+            81,
+            497,
+            485,
+            665
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "text",
+        "text": "References",
+        "text_level": 2,
+        "bbox": [
+            84,
+            675,
+            178,
+            689
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "[1] Amey Agrawal, Ashish Panwar, Jayashree Mohan, Nipun Kwatra, Bhargav S Gulavani, and Ramachandran Ramjee. 2023. Sarathi: Efficient llm inference by piggybacking decodes with chunked prefills. arXiv preprint arXiv:2308.16369 (2023).",
+            "[2] Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Lebrón, and Sumit Sanghai. 2023. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing.",
+            "[3] Anthropic. 2026. Introducing Claude Sonnet 4.6. https://www.anthropic.com/ news/claude-sonnet-4-6 Accessed: 2026-04-05.",
+            "[4] Kyle Aubrey and Farshad Ghodsian. 2026. Inside NVIDIA Groq 3 LPX: The Low-Latency Inference Accelerator for the NVIDIA Vera Rubin Platform. NVIDIA Technical Blog. https://developer.nvidia.com/blog/inside-nvidia-groq-3-lpx-thelow-latency-inference-accelerator-for-the-nvidia-vera-rubin-platform/",
+            "[5] BloombergNEF. 2025. Power for AI: Easier Said Than Built. https://about.bnef. com/insights/commodities/power-for-ai-easier-said-than-built/. Accessed: Apr. 2026.",
+            "[6] CBRE. 2025. Global Data Center Trends 2025. https://www.cbre.com/insights/ reports/global-data-center-trends-2025. Accessed: Apr. 2026.",
+            "[7] Liyan Chen, Dongxu Lyu, Zhenyu Li, Jianfei Jiang, Qin Wang, Zhigang Mao, and Naifeng Jing. 2025. AttenPIM: Accelerating LLM Attention with Dual-mode GEMV in Processing-in-Memory. In 2025 62nd ACM/IEEE Design Automation Conference (DAC). IEEE, 1–7.",
+            "[8] Gheorghe Comanici, Eric Bieber, Mike Schaekermann, Ice Pasupat, Noveen Sachdeva, Inderjit Dhillon, Marcel Blistein, Ori Ram, Dan Zhang, Evan Rosen, et al. 2025. Gemini 2.5: Pushing the frontier with advanced reasoning, multimodality, long context, and next generation agentic capabilities. arXiv preprint arXiv:2507.06261 (2025).",
+            "[9] Guohao Dai, Ke Hong, Qiuli Mao, Xiuhong Li, Jiaming Xu, Haofeng Huang, Hongtu Xia, Xuefei Ning, Shengen Yan, Yun Liang, et al. 2025. FlashDecoding++Next: High Throughput LLM Inference with Latency and Memory Optimization. IEEE Trans. Comput. (2025).",
+            "[10] Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. 2022. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. In Advances in Neural Information Processing Systems.",
+            "[11] Fabrice Devaux. 2019. The true processing in memory accelerator. In 2019 IEEE Hot Chips 31 Symposium (HCS). IEEE, 1–24.",
+            "[12] Wei Fu, Jiaxuan Gao, Xujie Shen, Chen Zhu, Zhiyu Mei, Chuyi He, Shusheng Xu, Guo Wei, Jun Mei, Jiashu Wang, Tongkai Yang, Binhang Yuan, and Yi Wu. 2025. Areal: A large-scale asynchronous reinforcement learning system for language reasoning. arXiv preprint arXiv:2505.24298 (2025).",
+            "[13] Wei Gao, Yuheng Zhao, Dakai An, Tianyuan Wu, Lunxi Cao, Shaopan Xiong, Ju Huang, Weixun Wang, Siran Yang, Wenbo Su, Jiamang Wang, Lin Qu, Bo Zheng, and Wei Wang. 2025. Rollpacker: Mitigating long-tail rollouts for fast, synchronous rl post-training. arXiv preprint arXiv:2509.21009 (2025).",
+            "[14] Siyuan He, Zhantong Zhu, Yandong He, and Tianyu Jia. 2025. LP-Spec: Leveraging LPDDR PIM for Efficient LLM Mobile Speculative Inference with Architecture-Dataflow Co-Optimization. In 2025 IEEE/ACM International Conference On Computer Aided Design (ICCAD). IEEE, 1–9.",
+            "[15] Guseul Heo, Sangyeop Lee, Jaehong Cho, Hyunmin Choi, Sanghyeon Lee, Hyungkyu Ham, Gwangsun Kim, Divya Mahajan, and Jongse Park. 2024. NeuPIMs: NPU-PIM Heterogeneous Acceleration for Batched LLM Inferencing. In Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 3. https: //doi.org/10.1145/3620666.3651380",
+            "[16] Ke Hong, Guohao Dai, Jiaming Xu, Qiuli Mao, Xiuhong Li, Jun Liu, Kangdi Chen, Yuhan Dong, and Yu Wang. 2024. Flashdecoding++: Faster large language model inference with asynchronization, flat gemm optimization, and heuristics. Proceedings of Machine Learning and Systems 6 (2024), 148–161.",
+            "[17] JEDEC Solid State Technology Association. 2024. HBM4 High Bandwidth Memory DRAM Standard. JESD235E.",
+            "[18] Sunghwan Joo, Jinyeon Kim, Yongsun Lee, Ji-Young Kim, Youngsik Lee, Yong-Min Kim, ChiSung Oh, Kyu-Ha Shim, Haesuk Lee, Young-Yong Byun, et al. 2026. 15.6 A 36GB 3.3 TB/S HBM4 DRAM with Per-Channel TSV RDQS Auto Calibration and Fully-Programmable MBIST. In 2026 IEEE International Solid-State Circuits Conference (ISSCC), Vol. 69. IEEE, 264–266.",
+            "[19] Hongju Kal, Seokmin Lee, Gun Ko, and Won Woo Ro. 2021. Space: locality-aware processing in heterogeneous memory for personalized recommendations. In 2021 ACM/IEEE 48th Annual International Symposium on Computer Architecture (ISCA). IEEE, 679–691.",
+            "[20] Liu Ke, Udit Gupta, Benjamin Youngjae Cho, David Brooks, Vikas Chandra, Utku Diril, Amin Firoozshahian, Kim Hazelwood, Bill Jia, Hsien-Hsin S Lee, et al. 2020. Recnmp: Accelerating personalized recommendation with near-memory processing. In 2020 ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA). IEEE, 790–803.",
+            "[21] Heewoo Kim, Sanjay Sri Vallabh Singapuram, Haojie Ye, Joseph Izraelevitz, Trevor Mudge, Ronald Dreslinski, and Nishil Talati. 2025. NMP-PaK: Near-memory processing acceleration of scalable de Novo genome assembly. In Proceedings of the 52nd Annual International Symposium on Computer Architecture. 1834–1847.",
+            "[22] Jin Hyun Kim, Shin-haeng Kang, Sukhan Lee, Hyeonsu Kim, Woongjae Song, Yuhwan Ro, Seungwon Lee, David Wang, Hyunsung Shin, Bengseng Phuah, et al. 2021. Aquabolt-XL: Samsung HBM2-PIM with in-memory processing for ML accelerators and beyond. In 2021 IEEE Hot Chips 33 Symposium (HCS). IEEE, 1–26.",
+            "[23] Hyucksung Kwon, Kyungmo Koo, Janghyeon Kim, Woongkyu Lee, Minjae Lee, Hyungdeok Lee, Yousub Jung, Jaehan Park, Yosub Song, Byeongsu Yang, et al. 2024. Lol-pim: Long-context llm decoding with scalable dram-pim system. arXiv e-prints (2024), arXiv–2412.",
+            "[24] Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph Gonzalez, Hao Zhang, and Ion Stoica. 2023. Efficient memory management for large language model serving with pagedattention. In Proceedings of the 29th symposium on operating systems principles. 611–626.",
+            "[25] Youngeun Kwon, Yunjae Lee, and Minsoo Rhu. 2019. Tensordimm: A practical near-memory processing architecture for embeddings and tensor operations in deep learning. In Proceedings of the 52nd Annual IEEE/ACM International Symposium on Microarchitecture. 740–753.",
+            "[26] Yongkee Kwon, Kornijcuk Vladimir, Nahsung Kim, Woojae Shin, Jongsoon Won, Minkyu Lee, Hyunha Joo, Haerang Choi, Guhyun Kim, Byeongju An, et al. 2022."
+        ],
+        "bbox": [
+            89,
+            691,
+            482,
+            732
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "header",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            83,
+            68,
+            915,
+            90
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "page_number",
+        "text": "12",
+        "bbox": [
+            493,
+            900,
+            506,
+            909
+        ],
+        "page_idx": 11
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "System architecture and software stack for GDDR6-AiM. In 2022 IEEE Hot Chips 34 Symposium (HCS). IEEE, 1–25.",
+            "[27] Sukhan Lee, Shin-haeng Kang, Jaehoon Lee, Hyeonsu Kim, Eojin Lee, Seungwoo Seo, Hosang Yoon, Seungwon Lee, Kyounghwan Lim, Hyunsung Shin, et al. 2021. Hardware architecture and software stack for PIM based on commercial DRAM technology: Industrial product. In 2021 ACM/IEEE 48th Annual International Symposium on Computer Architecture (ISCA). IEEE, 43–56.",
+            "[28] Cong Li, Yihan Yin, Xintong Wu, Jingchen Zhu, Zhutianya Gao, Dimin Niu, Qiang Wu, Xin Si, Yuan Xie, Chen Zhang, et al. 2025. H2-llm: Hardware-dataflow coexploration for heterogeneous hybrid-bonding-based low-batch llm inference. In Proceedings of the 52nd Annual International Symposium on Computer Architecture. 194–210.",
+            "[29] Sixu Li, Yuzhou Chen, Chaojian Li, Yonggan Fu, Zheng Wang, Zhongzhi Yu, Haoran You, Zhifan Ye, Wei Zhou, Yongan Zhang, et al. 2025. ORCHES: Orchestrated Test-Time-Compute-based LLM Reasoning on Collaborative GPU-PIM HEterogeneous System. In Proceedings of the 58th IEEE/ACM International Symposium on Microarchitecture. 476–489.",
+            "[30] Bin Lin, Chen Zhang, Tao Peng, Hanyu Zhao, Wencong Xiao, Minmin Sun, Anmin Liu, Zhipeng Zhang, Lanbo Li, Xiafei Qiu, et al. 2024. Infinite-llm: Efficient llm service for long context with distattention and distributed kvcache. arXiv preprint arXiv:2401.02669 (2024).",
+            "[31] Hao Liu, Matei Zaharia, and Pieter Abbeel. 2024. Ring Attention with Blockwise Transformers for Near-Infinite Context. In International Conference on Learning Representations.",
+            "[32] Xiaoyu Ma and David Patterson. 2026. Challenges and Research Directions for Large Language Model Inference Hardware. arXiv preprint arXiv:2601.05047 (2026).",
+            "[33] Meta AI. 2025. The Llama 4 Herd: The Beginning of a New Era of Natively Multimodal AI Innovation. https://ai.meta.com/blog/llama-4-multimodal-intelligence/ Accessed: 2026-04-05.",
+            "[34] Niklas Muennighoff, Zitong Yang, Weijia Shi, Xiang Lisa Li, Li Fei-Fei, Hannaneh Hajishirzi, Luke Zettlemoyer, Percy Liang, Emmanuel Candès, and Tatsunori B Hashimoto. 2025. s1: Simple test-time scaling. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing.",
+            "[35] Naveen Muralimanohar, Rajeev Balasubramonian, Norman P Jouppi, et al. 2009. CACTI 6.0: A tool to model large caches. HP laboratories 27 (2009), 28.",
+            "[36] Dimin Niu, Shuangchen Li, Yuhao Wang, Wei Han, Zhe Zhang, Yijin Guan, Tianchan Guan, Fei Sun, Fei Xue, Lide Duan, et al. 2022. 184QPS/W 64Mb/mm 2 3D logic-to-DRAM hybrid bonding with process-near-memory engine for recommendation system. In 2022 IEEE International Solid-State Circuits Conference (ISSCC), Vol. 65. IEEE, 1–3.",
+            "[37] NVIDIA. 2023. NVIDIA H100 Tensor Core GPU Archtiecture. https://resources.nvidia.com/en-us-tensor-core.",
+            "[38] NVIDIA. 2025. NVIDIA Blackwell Architecture Overview. https://resources. nvidia.com/en-us-blackwell-architecture.",
+            "[39] NVIDIA. 2025. NVIDIA Management Library (NVML). https://developer.nvidia. com/management-library-nvml. Accessed: Apr. 2026.",
+            "[40] NVIDIA. 2025. NVIDIA Rubin HGX Platform. https://www.nvidia.com/enus/data-center/hgx/. Accessed: Apr. 2026.",
+            "[41] Zaifeng Pan, Ajjkumar Patel, Zhengding Hu, Yipeng Shen, Yue Guan, Wan-Lu Li, Lianhui Qin, Yida Wang, and Yufei Ding. 2025. KVFlow: Efficient prefix caching for accelerating LLM-based multi-agent workflows. arXiv preprint arXiv:2507.07400 (2025).",
+            "[42] Jaehyun Park, Jaewan Choi, Kwanhee Kyung, Michael Jaemin Kim, Yongsuk Kwon, Nam Sung Kim, and Jung Ho Ahn. 2024. AttAcc! Unleashing the Power of PIM for Batched Transformer-based Generative Model Inference. In Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2. https://doi.org/10.1145/3620665. 3640422",
+            "[43] Matthew Poremba, Itir Akgun, Jieming Yin, Onur Kayiran, Yuan Xie, and Gabriel H Loh. 2017. There and back again: Optimizing the interconnect in networks of memory cubes. ACM SIGARCH Computer Architecture News 45, 2 (2017), 678–690.",
+            "[44] Derrick Quinn, E Ezgi Yücel, Jinkwon Kim, José F Martínez, and Mohammad Alian. 2025. LongSight: Compute-Enabled Memory to Accelerate Large-Context LLMs via Sparse Attention. In Proceedings of the 58th IEEE/ACM International Symposium on Microarchitecture. 34–48.",
+            "[45] Derrick Quinn, E. Ezgi Yücel, Martin Prammer, Zhenxing Fan, Kevin Skadron, Jignesh M. Patel, José F. Martínez, and Mohammad Alian. 2025. DReX: Accurate and Scalable Dense Retrieval Acceleration via Algorithmic-Hardware Codesign. In Proceedings of the 52nd Annual International Symposium on Computer Architecture (ISCA ’25). Association for Computing Machinery, New York, NY, USA, 1108–1124. https://doi.org/10.1145/3695053.3731079",
+            "[46] Saeed Rashidi, Srinivas Sridharan, Sudarshan Srinivasan, and Tushar Krishna. 2020. Astra-sim: Enabling sw/hw co-design exploration for distributed dl training platforms. In 2020 IEEE International Symposium on Performance Analysis of Systems and Software (ISPASS). IEEE, 81–92.",
+            "[47] Ananda Samajdar, Yuhao Zhu, Paul Whatmough, Matthew Mattina, and Tushar Krishna. 2018. Scale-sim: Systolic cnn accelerator simulator. arXiv preprint arXiv:1811.02883 (2018).",
+            "[48] Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan Catanzaro. 2019. Megatron-lm: Training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053 (2019).",
+            "[49] Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar. 2024. Scaling llm testtime compute optimally can be more effective than scaling model parameters. arXiv preprint arXiv:2408.03314 (2024).",
+            "[50] GLM-4.5 Team, Aohan Zeng, Xin Lv, Qinkai Zheng, Zhenyu Hou, Bin Chen, Chengxing Xie, Cunxiang Wang, Da Yin, Hao Zeng, Jiajie Zhang, Kedong Wang, Lucen Zhong, Mingdao Liu, Rui Lu, Shulin Cao, Xiaohan Zhang, Xuancheng Huang, Yao Wei, Yean Cheng, Yifan An, Yilin Niu, Yuanhao Wen, Yushi Bai, Zhengxiao Du, Zihan Wang, Zilin Zhu, Bohan Zhang, Bosi Wen, Bowen Wu, Bowen Xu, Can Huang, Casey Zhao, Changpeng Cai, Chao Yu, Chen Li, Chendi Ge, Chenghua Huang, Chenhui Zhang, Chenxi Xu, Chenzheng Zhu, Chuang Li, Congfeng Yin, Daoyan Lin, Dayong Yang, Dazhi Jiang, Ding Ai, Erle Zhu, Fei Wang, Gengzheng Pan, Guo Wang, Hailong Sun, Haitao Li, Haiyang Li, Haiyi Hu, Hanyu Zhang, Hao Peng, Hao Tai, Haoke Zhang, Haoran Wang, Haoyu Yang, He Liu, He Zhao, Hongwei Liu, Hongxi Yan, Huan Liu, Huilong Chen, Ji Li, Jiajing Zhao, Jiamin Ren, Jian Jiao, Jiani Zhao, Jianyang Yan, Jiaqi Wang, Jiayi Gui, Jiayue Zhao, Jie Liu, Jijie Li, Jing Li, Jing Lu, Jingsen Wang, Jingwei Yuan, Jingxuan Li, Jingzhao Du, Jinhua Du, Jinxin Liu, Junkai Zhi, Junli Gao, Ke Wang, Lekang Yang, Liang Xu, Lin Fan, Lindong Wu, Lintao Ding, Lu Wang, Man Zhang, Minghao Li, Minghuan Xu, Mingming Zhao, Mingshu Zhai, Pengfan Du, Qian Dong, Shangde Lei, Shangqing Tu, Shangtong Yang, Shaoyou Lu, Shijie Li, Shuang Li, Shuang-Li, Shuxun Yang, Sibo Yi, Tianshu Yu, Wei Tian, Weihan Wang, Wenbo Yu, Weng Lam Tam, Wenjie Liang, Wentao Liu, Xiao Wang, Xiaohan Jia, Xiaotao Gu, Xiaoying Ling, Xin Wang, Xing Fan, Xingru Pan, Xinyuan Zhang, Xinze Zhang, Xiuqing Fu, Xunkai Zhang, Yabo Xu, Yandong Wu, Yida Lu, Yidong Wang, Yilin Zhou, Yiming Pan, Ying Zhang, Yingli Wang, Yingru Li, Yinpei Su, Yipeng Geng, Yitong Zhu, Yongkun Yang, Yuhang Li, Yuhao Wu, Yujiang Li, Yunan Liu, Yunqing Wang, Yuntao Li, Yuxuan Zhang, Zezhen Liu, Zhen Yang, Zhengda Zhou, Zhongpei Qiao, Zhuoer Feng, Zhuorui Liu, Zichen Zhang, Zihan Wang, Zijun Yao, Zikang Wang, Ziqiang Liu, Ziwei Chai, Zixuan Li, Zuodong Zhao, Wenguang Chen, Jidong Zhai, Bin Xu, Minlie Huang, Hongning Wang, Juanzi Li, Yuxiao Dong, and Jie Tang. 2025. Glm-4.5: Agentic, reasoning, and coding (arc) foundation models. arXiv preprint arXiv:2508.06471 (2025)."
+        ],
+        "bbox": [
+            107,
+            109,
+            482,
+            130
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "[51] Gemini Team, Petko Georgiev, Ving Ian Lei, Ryan Burnell, Libin Bai, Anmol Gulati, Garrett Tanzer, Damien Vincent, Zhufeng Pan, Shibo Wang, et al. 2024. Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context. arXiv preprint arXiv:2403.05530 (2024).",
+        "bbox": [
+            516,
+            491,
+            915,
+            532
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "[52] Kimi Team, Yifan Bai, Yiping Bao, Y. Charles, Cheng Chen, Guanduo Chen, Haiting Chen, Huarong Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen, Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong, Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao, Chenxiao Gao, Hongcheng Gao, Peizhong Gao, Tong Gao, Yuyao Ge, Shangyi Geng, Qizheng Gu, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang Guo, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Yunjia He, Chao Hong, Hao Hu, Yangyang Hu, Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin, Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yang Li, Yanhao Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu, Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe Lu, Haoyu Lu, Lijun Lu, Yashuo Luo, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Zeyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi, Feifan Song, Jianlin Su, Zhengyuan Su, Lin Sui, Xinjie Sun, Flood Sung, Yunpeng Tai, Heyi Tang, Jiawen Tao, Qifeng Teng, Chaoran Tian, Chensi Wang, Dinglu Wang, Feng Wang, Hailong Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang, Jinhong Wang, Shengjie Wang, Shuyi Wang, Si Wang, Xinyuan Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang, Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Haoning Wu, Wenhao Wu, Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Jin Xie, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jinjing Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Jing Xu, Jing Xu, Junjie Yan, Yuzi Yan, Hao Yang, Xiaofei Yang, Yi Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao, Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang Yuan, Mengjie Yuan, Siyu Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang, Yadong Zhang, Yangkun Zhang, Yichi Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng Zhang, Haotian Zhao, Yikai Zhao, Zijia Zhao, Huabin Zheng, Shaojie Zheng, Longguang Zhong, Jianren Zhou, Xinyu Zhou, Zaida Zhou, Jinguo Zhu, Zhen Zhu, Weiyu Zhuang, and Xinxing Zu. 2025. Kimi k2: Open agentic intelligence. arXiv preprint arXiv:2507.20534 (2025).",
+        "bbox": [
+            514,
+            531,
+            915,
+            875
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "text",
+        "text": "[53] Boyu Tian, Yiwei Li, Li Jiang, Shuangyu Cai, and Mingyu Gao. 2024. Ndpbridge: Enabling cross-bank coordination in near-dram-bank processing architectures.",
+        "bbox": [
+            516,
+            873,
+            915,
+            895
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "header",
+        "text": "AMMA: A Multi-Chiplet Memory-Centric Architecture for Low-Latency 1M Context Attention Serving",
+        "bbox": [
+            83,
+            75,
+            570,
+            88
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "header",
+        "text": "XXXX, XXXX, XXXX",
+        "bbox": [
+            818,
+            75,
+            913,
+            87
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "page_number",
+        "text": "13",
+        "bbox": [
+            493,
+            900,
+            504,
+            909
+        ],
+        "page_idx": 12
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "In 2024 ACM/IEEE 51st Annual International Symposium on Computer Architecture (ISCA). IEEE, 628–643.",
+            "[54] Universal Chiplet Interconnect Express, Inc. 2025. UCIe (Universal Chiplet Interconnect Express) Specification 3.0. https://www.uciexpress.org/3-0-specdownload. Accessed: Apr. 2026.",
+            "[55] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017. Attention Is All You Need. In Advances in Neural Information Processing Systems.",
+            "[56] Bin Wang, Bojun Wang, Changyi Wan, Guanzhe Huang, Hanpeng Hu, Haonan Jia, Hao Nie, Mingliang Li, Nuo Chen, Siyu Chen, et al. 2025. Step-3 is large yet affordable: Model-system co-design for cost-effective decoding. arXiv preprint arXiv:2507.19427 (2025).",
+            "[57] Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, and Denny Zhou. 2022. Chain-of-thought prompting elicits reasoning in large language models. Advances in neural information processing systems 35 (2022), 24824–24837.",
+            "[58] William Won, Taekyung Heo, Saeed Rashidi, Srinivas Sridharan, Sudarshan Srinivasan, and Tushar Krishna. 2023. Astra-sim2. 0: Modeling hierarchical networks and disaggregated systems for large-model training at scale. In 2023 IEEE International Symposium on Performance Analysis of Systems and Software (ISPASS). IEEE, 283–294.",
+            "[59] Bingyang Wu, Shengyu Liu, Yinmin Zhong, Peng Sun, Xuanzhe Liu, and Xin Jin. 2024. Loongserve: Efficiently serving long-context large language models with elastic sequence parallelism. In Proceedings of the ACM SIGOPS 30th Symposium on Operating Systems Principles. 640–654.",
+            "[60] Ruofan Wu, Jae-Won Chung, and Mosharaf Chowdhury. 2026. Kareus: Joint Reduction of Dynamic and Static Energy in Large Model Training. arXiv preprint arXiv:2601.17654 (2026).",
+            "[61] An Yang, Anfeng Li, Baosong Yang, et al. 2025. Qwen3 Technical Report. arXiv preprint arXiv:2505.09388 (2025).",
+            "[62] John Yang, Carlos E Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press. 2024. Swe-agent: Agent-computer interfaces enable automated software engineering. Advances in Neural Information Processing Systems 37 (2024), 50528–50652.",
+            "[63] Shunyu Yao, Howard Chen, John Yang, and Karthik Narasimhan. 2022. Webshop: Towards scalable real-world web interaction with grounded language agents. Advances in Neural Information Processing Systems 35 (2022), 20744–20757.",
+            "[64] Sungmin Yun, Byeongho Kim, Jaehyun Park, Hwayong Nam, Jung Ho Ahn, and Eojin Lee. 2022. GraNDe: Near-data processing architecture with adaptive matrix mapping for graph convolutional networks. IEEE Computer Architecture Letters 21, 2 (2022), 45–48.",
+            "[65] Sungmin Yun, Kwanhee Kyung, Juhwan Cho, Jaewan Choi, Jongmin Kim, Byeongho Kim, Sukhan Lee, Kyomin Sohn, and Jung Ho Ahn. 2024. Duplex: A device for large language models with mixture of experts, grouped query attention, and continuous batching. In 2024 57th IEEE/ACM International Symposium on Microarchitecture (MICRO). IEEE, 1429–1443.",
+            "[66] Yinmin Zhong, Shengyu Liu, Junda Chen, Jianbo Hu, Yibo Zhu, Xuanzhe Liu, Xin Jin, and Hao Zhang. 2024. {DistServe}: Disaggregating prefill and decoding for goodput-optimized large language model serving. In 18th USENIX Symposium on Operating Systems Design and Implementation (OSDI 24). 193–210.",
+            "[67] Minxuan Zhou, Weihong Xu, Jaeyoung Kang, and Tajana Rosing. 2022. TransPIM: A memory-based acceleration via software-hardware co-design for transformer. In 2022 IEEE International Symposium on High-Performance Computer Architecture (HPCA). IEEE, 1071–1085.",
+            "[68] Ruidong Zhu, Ziheng Jiang, Chao Jin, Peng Wu, Cesar A Stuardo, Dongyang Wang, Xinlei Zhang, Huaping Zhou, Haoran Wei, Yang Cheng, et al. 2025. Megascale-infer: Serving mixture-of-experts at scale with disaggregated expert parallelism. arXiv preprint arXiv:2504.02263 (2025)."
+        ],
+        "bbox": [
+            109,
+            109,
+            482,
+            130
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "header",
+        "text": "Zhongkai Yu, Haotian Ye, Chenyang Zhou, Ohm Rishabh Venkatachalam, Zaifeng Pan, Zhengding Hu, Junsung Kim, Won Woo Ro, Po-An Tsai, Shuyi Pei, Yangwook Kang, XXXX, XXXX, XXXX and Yufei Ding",
+        "bbox": [
+            83,
+            69,
+            913,
+            89
+        ],
+        "page_idx": 13
+    },
+    {
+        "type": "page_number",
+        "text": "14",
+        "bbox": [
+            491,
+            900,
+            506,
+            910
+        ],
+        "page_idx": 13
+    }
+]
